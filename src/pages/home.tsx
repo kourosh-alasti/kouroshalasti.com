@@ -1,31 +1,26 @@
-import ExperienceSection from "../components/experience";
-import MainSection from "../components/main";
-import ProjectsSection from "../components/projects";
-import SocialSection from "../components/socials";
-import TechSection from "../components/technology";
+import ExperienceList from "../components/experience-list";
+import Introduction from "../components/introduction";
+import ProjectIndex from "../components/project-index";
+import QuickLinks from "../components/quick-links";
+import SiteFooter from "../components/site-footer";
+import { useVersion } from "../version";
+import LegacyHome from "../versions/v1/home";
 
-const Home = () => {
+function CurrentHome() {
   return (
-    <div className="container mx-auto p-4">
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <div className="md:col-span-2 lg:row-span-2">
-          <MainSection />
-        </div>
-        <div className="md:col-span-2 lg:col-span-1">
-          <SocialSection />
-        </div>
-        <div className="md:col-span-2 lg:col-span-1 lg:row-span-2">
-          <TechSection />
-        </div>
-        <div className="md:col-span-2 lg:col-span-2">
-          <ExperienceSection />
-        </div>
-        <div className="col-span-1 md:col-span-2 lg:col-span-3">
-          <ProjectsSection />
-        </div>
-      </div>
+    <div className="page" id="content">
+      <Introduction />
+      <QuickLinks />
+      <ExperienceList />
+      <ProjectIndex />
+      <SiteFooter />
     </div>
   );
-};
+}
+
+function Home() {
+  const { version } = useVersion();
+  return version === "v1" ? <LegacyHome /> : <CurrentHome />;
+}
 
 export default Home;
