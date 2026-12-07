@@ -1,6 +1,9 @@
 import { configure } from "onedollarstats";
 import { useEffect } from "react";
 import { Outlet } from "react-router-dom";
+import SiteCursor from "../../components/site-cursor";
+import VersionSwitch from "../../components/version-switch";
+import { VersionProvider } from "../../version";
 
 function RootLayout() {
   useEffect(() => {
@@ -10,13 +13,17 @@ function RootLayout() {
       autocollect: true,
       hashRouting: false,
     });
-  });
+  }, []);
 
   return (
-    <div className="mx-auto flex h-full min-h-full w-full max-w-(--breakpoint-2xl) flex-col items-center justify-center">
+    <VersionProvider>
+      <a className="skip-link" href="#content">
+        Skip to content
+      </a>
       <Outlet />
-      <footer className="gap-1 overflow-hidden">&copy; 2026 Kourosh Alasti</footer>
-    </div>
+      <VersionSwitch />
+      <SiteCursor />
+    </VersionProvider>
   );
 }
 

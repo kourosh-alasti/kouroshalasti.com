@@ -1,8 +1,7 @@
 import { Document, Page, pdfjs } from "react-pdf";
 import resumePDF from "../assets/kourosh_alasti_resume.pdf";
 import { Link } from "react-router-dom";
-import { useMemo } from "react";
-import { ArrowLeftIcon, DownloadIcon } from "@phosphor-icons/react";
+import { useEffect, useMemo, useState } from "react";
 
 pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
 
@@ -11,32 +10,42 @@ const options = {
   standardFontDataUrl: `https://unpkg.com/pdfjs-dist@${pdfjs.version}/standard_fonts/`,
 };
 
-const ResumePage = () => {
-  const pdfOptions = useMemo(() => options, [options]);
+function ResumePage() {
+  const pdfOptions = useMemo(() => options, []);
+  const [width, setWidth] = useState(720);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    const update = () => setWidth(Math.min(760, window.innerWidth - 40));
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
 
   return (
-    <div className="flex min-h-[90vh] w-fit flex-col items-center justify-center gap-2">
-      <div className="flex h-12 w-full items-center justify-between gap-4 rounded-sm bg-slate-500/30 px-4">
-        <Link to="/">
-          <button className="flex items-center gap-1 rounded-sm border border-slate-500 px-2 py-1">
-            <ArrowLeftIcon />
-            Go Home
-          </button>
+    <div className="resume-page" id="content">
+      <div className="resume-bar">
+        <Link className="quick-link" to="/">
+          Back
         </Link>
-        <a
-          href={resumePDF}
-          download={"kouroshalasti-resume"}
-          className="flex items-center gap-1 rounded-sm border border-slate-500 px-2 py-1"
-        >
-          <DownloadIcon />
+        <a className="quick-link" href={resumePDF} download="kouroshalasti-resume">
           Download
         </a>
       </div>
-      <Document file={resumePDF} options={pdfOptions}>
-        <Page pageNumber={1} />
-      </Document>
+      {failed ? (
+        <p className="resume-status">The résumé couldn't be shown. You can still download it.</p>
+      ) : (
+        <Document
+          file={resumePDF}
+          options={pdfOptions}
+          loading={<p className="resume-status">Loading résumé</p>}
+          onLoadError={() => setFailed(true)}
+        >
+          <Page pageNumber={1} width={width} className="resume-sheet" />
+        </Document>
+      )}
     </div>
   );
-};
+}
 
 export default ResumePage;
