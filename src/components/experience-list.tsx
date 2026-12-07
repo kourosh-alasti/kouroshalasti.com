@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { EXPERIENCES } from "../content/experience";
 
 function ExperienceEntry({
@@ -7,11 +6,7 @@ function ExperienceEntry({
   position,
   dates,
   location,
-  details,
 }: (typeof EXPERIENCES)[number]) {
-  const [open, setOpen] = useState(false);
-  const [lead, ...rest] = details;
-
   return (
     <article className="job-entry">
       <div className="job-header">
@@ -27,28 +22,6 @@ function ExperienceEntry({
         </p>
       </div>
       <p className="job-role">{position}</p>
-      {lead ? <p className="job-summary">{lead}</p> : null}
-      {rest.length > 0 ? (
-        <>
-          <div className={open ? "job-more is-open" : "job-more"}>
-            <div className="job-more-inner" inert={open ? undefined : true}>
-              {rest.map((paragraph) => (
-                <p key={paragraph} className="job-summary">
-                  {paragraph}
-                </p>
-              ))}
-            </div>
-          </div>
-          <button
-            type="button"
-            className="job-toggle"
-            aria-expanded={open}
-            onClick={() => setOpen((value) => !value)}
-          >
-            {open ? "Less" : "More"}
-          </button>
-        </>
-      ) : null}
     </article>
   );
 }

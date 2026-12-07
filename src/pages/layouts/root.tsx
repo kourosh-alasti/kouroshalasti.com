@@ -1,6 +1,7 @@
 import { configure } from "onedollarstats";
 import { useEffect } from "react";
 import { Outlet } from "react-router-dom";
+import SiteCursor from "../../components/site-cursor";
 import VersionSwitch from "../../components/version-switch";
 import { VersionProvider } from "../../version";
 
@@ -21,6 +22,7 @@ function RootLayout() {
       </a>
       <Outlet />
       <VersionSwitch />
+      <SiteCursor />
     </VersionProvider>
   );
 }

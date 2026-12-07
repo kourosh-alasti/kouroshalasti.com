@@ -19,17 +19,23 @@ function useMedia(query: string) {
 
 const easeOut = [0.23, 1, 0.32, 1] as const;
 
-function closeDelay(index: number, count: number, narrow: boolean) {
-  if (narrow) {
-    const row = index < 4 ? 0 : 1;
-    const rowIndex = row === 0 ? index : index - 4;
-    const rowCount = row === 0 ? 4 : 3;
-    const fromCenter = Math.abs(rowIndex - (rowCount - 1) / 2);
-    return row * 0.04 + ((rowCount - 1) / 2 - fromCenter) * 0.018;
+function pointerInFan(stage: HTMLElement, x: number, y: number) {
+  const rects = [stage.getBoundingClientRect()];
+  stage.querySelectorAll(".folder-file").forEach((node) => {
+    rects.push(node.getBoundingClientRect());
+  });
+  let top = Infinity;
+  let left = Infinity;
+  let right = -Infinity;
+  let bottom = -Infinity;
+  for (const rect of rects) {
+    top = Math.min(top, rect.top);
+    left = Math.min(left, rect.left);
+    right = Math.max(right, rect.right);
+    bottom = Math.max(bottom, rect.bottom);
   }
-
-  const fromCenter = Math.abs(index - (count - 1) / 2);
-  return ((count - 1) / 2 - fromCenter) * 0.02;
+  const pad = 20;
+  return x >= left - pad && x <= right + pad && y >= top - pad && y <= bottom + pad;
 }
 
 function fileTransform(index: number, count: number, narrow: boolean, lift: boolean) {
@@ -49,11 +55,11 @@ function fileTransform(index: number, count: number, narrow: boolean, lift: bool
   }
 
   const t = count <= 1 ? 0.5 : index / (count - 1);
-  const x = (t - 0.5) * 448;
+  const x = (t - 0.5) * 520;
   const arc = Math.sin(t * Math.PI);
-  const y = -78 - arc * 40 - (lift ? 26 : 0);
-  const rot = (t - 0.5) * (lift ? 4 : 24);
-  const scale = lift ? 1.14 : 1;
+  const y = -88 - arc * 16 - (lift ? 10 : 0);
+  const rot = (t - 0.5) * (lift ? 6 : 14);
+  const scale = lift ? 1.04 : 1;
   return { x, y, rot, scale };
 }
 
@@ -62,9 +68,9 @@ function ProjectFile({
   index,
   count,
   open,
+  entering,
   narrow,
   active,
-  dim,
   onActivate,
   onDeactivate,
 }: {
@@ -72,16 +78,15 @@ function ProjectFile({
   index: number;
   count: number;
   open: boolean;
+  entering: boolean;
   narrow: boolean;
   active: boolean;
-  dim: boolean;
   onActivate: () => void;
   onDeactivate: () => void;
 }) {
   const reduce = useReducedMotion();
   const place = fileTransform(index, count, narrow, active);
   const label = project.name === "@better-auth/tenancy" ? "Tenancy" : project.name;
-  const gather = closeDelay(index, count, narrow);
 
   return (
     <li>
@@ -90,6 +95,7 @@ function ProjectFile({
         href={project.href}
         target="_blank"
         rel="noopener noreferrer"
+        data-index={index}
         aria-label={project.name}
         aria-hidden={!open}
         tabIndex={open ? 0 : -1}
@@ -114,32 +120,26 @@ function ProjectFile({
           transform: open
             ? `translate(${place.x}px, ${place.y}px) rotate(${place.rot}deg) scale(${place.scale})`
             : "translate(0px, 12px) rotate(0deg) scale(0.92)",
-          opacity: open ? (dim ? 0.55 : 1) : 0,
+          opacity: open ? 1 : 0,
         }}
         transition={
           reduce
             ? { duration: 0 }
-            : open
+            : !open
               ? {
-                  transform: {
-                    type: "spring",
-                    duration: active ? 0.38 : 0.5,
-                    bounce: active ? 0.12 : 0.16,
-                    delay: active ? 0 : index * 0.035,
-                  },
-                  opacity: {
-                    duration: 0.2,
-                    ease: easeOut,
-                    delay: active ? 0 : index * 0.035,
-                  },
+                  transform: { duration: 0.22, ease: easeOut },
+                  opacity: { duration: 0.12, ease: easeOut, delay: 0.1 },
                 }
-              : {
-                  transform: { duration: 0.26, ease: easeOut, delay: gather },
-                  opacity: { duration: 0.16, ease: easeOut, delay: gather + 0.08 },
-                }
+              : active || !entering
+                ? {
+                    transform: { duration: 0.16, ease: easeOut },
+                    opacity: { duration: 0.14, ease: easeOut },
+                  }
+                : {
+                    transform: { duration: 0.3, ease: easeOut },
+                    opacity: { duration: 0.18, ease: easeOut },
+                  }
         }
-        onMouseEnter={onActivate}
-        onMouseLeave={onDeactivate}
         onFocus={onActivate}
         onBlur={onDeactivate}
         onClick={() => event(`Project Click: ${project.name}`)}
@@ -157,13 +157,55 @@ function ProjectFolder() {
   const fineHover = useMedia("(hover: hover) and (pointer: fine)");
   const stageRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const hoverReady = useRef(false);
+  const wasOpen = useRef(false);
+  const pointer = useRef({ x: 0, y: 0, seen: false });
+  const pinnedRef = useRef(false);
+  const hoveredRef = useRef(false);
   const filesId = useId();
   const [pinned, setPinned] = useState(false);
   const [hovered, setHovered] = useState(false);
+  pinnedRef.current = pinned;
+  hoveredRef.current = hovered;
   const [dismissed, setDismissed] = useState(false);
   const [active, setActive] = useState<number | null>(null);
 
   const open = fineHover ? pinned || (hovered && !dismissed) : pinned;
+  const entering = open && !wasOpen.current;
+
+  useEffect(() => {
+    const track = (event: PointerEvent) => {
+      pointer.current = { x: event.clientX, y: event.clientY, seen: true };
+      const stage = stageRef.current;
+      if (!stage || !hoverReady.current || pinnedRef.current || !hoveredRef.current) return;
+      if (pointerInFan(stage, event.clientX, event.clientY)) return;
+      setHovered(false);
+      setDismissed(false);
+      setActive(null);
+    };
+    window.addEventListener("pointermove", track);
+    return () => window.removeEventListener("pointermove", track);
+  }, []);
+
+  useEffect(() => {
+    wasOpen.current = open;
+    if (!open) {
+      hoverReady.current = false;
+      return;
+    }
+    const id = window.setTimeout(() => {
+      hoverReady.current = true;
+      const stage = stageRef.current;
+      const point = pointer.current;
+      if (!stage || !point.seen) return;
+      if (!pointerInFan(stage, point.x, point.y)) {
+        setHovered(false);
+        setDismissed(false);
+        setActive(null);
+      }
+    }, reduce ? 0 : 320);
+    return () => window.clearTimeout(id);
+  }, [open, reduce]);
 
   useEffect(() => {
     if (!open) return;
@@ -209,19 +251,21 @@ function ProjectFolder() {
       className={open ? "folder-stage is-open" : "folder-stage"}
       style={
         {
-          "--file-w": narrow ? "78px" : "116px",
-          "--file-h": narrow ? "108px" : "150px",
-          "--fan-space": narrow ? "236px" : "210px",
+          "--file-w": narrow ? "78px" : "104px",
+          "--file-h": narrow ? "108px" : "136px",
         } as React.CSSProperties
       }
+      onPointerMove={(event) => {
+        pointer.current = { x: event.clientX, y: event.clientY, seen: true };
+        if (!fineHover || !open || !hoverReady.current) return;
+        const hit = document.elementFromPoint(event.clientX, event.clientY);
+        const file = hit?.closest<HTMLElement>(".folder-file");
+        const index = file ? Number(file.dataset.index) : Number.NaN;
+        setActive(Number.isInteger(index) ? index : null);
+      }}
       onMouseEnter={() => {
         if (!fineHover) return;
         setHovered(true);
-      }}
-      onMouseLeave={() => {
-        setHovered(false);
-        setDismissed(false);
-        setActive(null);
       }}
       onFocus={() => setHovered(true)}
       onBlur={(blurEvent) => {
@@ -231,12 +275,6 @@ function ProjectFolder() {
         }
       }}
     >
-      <div className="fan-reserve" aria-hidden="true">
-        <div>
-          <div className="fan-reserve-inner" />
-        </div>
-      </div>
-
       <div className="finder-folder-wrap">
         <button
           ref={buttonRef}
@@ -262,8 +300,8 @@ function ProjectFolder() {
               reduce
                 ? { duration: 0 }
                 : open
-                  ? { type: "spring", duration: 0.45, bounce: 0.08 }
-                  : { duration: 0.22, ease: easeOut, delay: 0.04 }
+                  ? { duration: 0.28, ease: easeOut }
+                  : { duration: 0.18, ease: easeOut }
             }
           />
           <motion.span
@@ -278,8 +316,8 @@ function ProjectFolder() {
               reduce
                 ? { duration: 0 }
                 : open
-                  ? { type: "spring", duration: 0.46, bounce: 0.1 }
-                  : { duration: 0.26, ease: easeOut, delay: 0.08 }
+                  ? { duration: 0.28, ease: easeOut }
+                  : { duration: 0.2, ease: easeOut, delay: 0.04 }
             }
           />
         </button>
@@ -292,9 +330,9 @@ function ProjectFolder() {
               index={index}
               count={PROJECTS.length}
               open={open}
+              entering={entering}
               narrow={narrow}
               active={active === index}
-              dim={active !== null && active !== index}
               onActivate={() => setActive(index)}
               onDeactivate={() => setActive((current) => (current === index ? null : current))}
             />

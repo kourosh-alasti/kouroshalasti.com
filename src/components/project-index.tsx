@@ -18,7 +18,6 @@ function ProjectIndex() {
               rel="noopener noreferrer"
               onClick={() => event(`Project Click: ${project.name}`)}
             >
-              <img className="project-preview" src={project.image} alt="" />
               <span className="project-name">{project.name}</span>
               <span className="project-desc">{project.description}</span>
               <ArrowUpRightIcon className="ext-arrow" size={14} weight="bold" aria-hidden="true" />

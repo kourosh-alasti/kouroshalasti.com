@@ -53,9 +53,10 @@ export const EXPERIENCES: Experience[] = [
   {
     id: "schottmd",
     company: "SchottMD",
-    position: "Fullstack Contractor",
-    dates: "July 2025 - Present",
-    location: "Remote",
+    position: "Software Engineer",
+    dates: "July 2025 - February 2026",
+    listedDates: "July 2025 - Feb 2026",
+    location: "Remote Contractor",
     details: [],
     tools: [
       "TypeScript",

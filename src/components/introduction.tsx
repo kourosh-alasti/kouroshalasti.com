@@ -8,7 +8,7 @@ function Introduction() {
       <h1 className="site-name">{PROFILE.name}</h1>
       <div className="intro">
         <p>
-          I'm a software engineer and independent product builder. I work at{" "}
+          I'm a software engineer at{" "}
           <a
             className="inline-link"
             href="https://www.pbxflex.com"
@@ -16,8 +16,7 @@ function Introduction() {
             rel="noopener noreferrer"
           >
             PBXFlex
-          </a>{" "}
-          and contract with SchottMD.
+          </a>.
         </p>
         <p>
           I'm building{" "}
