@@ -312,7 +312,7 @@ function ProjectFolder() {
             initial={false}
             animate={{
               transform:
-                open && !reduce ? "rotateX(26deg)" : "rotateX(0deg)",
+                open && !reduce ? "rotateX(-28deg)" : "rotateX(0deg)",
             }}
             transition={
               reduce
