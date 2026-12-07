@@ -563,7 +563,7 @@ button {
 a:focus-visible,
 button:focus-visible,
 .folder-file:focus-visible {
-  outline: 1px solid var(--ink);
+  outline: 1px solid var(--focus-ring, var(--ink));
   outline-offset: 3px;
   border-radius: 2px;
 }
@@ -755,6 +755,10 @@ html[data-version="v1"] body {
 html[data-version="v1"] ::selection {
   background: highlight;
   color: highlighttext;
+}
+
+.v1 {
+  --focus-ring: #e2e8f0;
 }
 
 .v1 :where(h1, h2, h3, p) {

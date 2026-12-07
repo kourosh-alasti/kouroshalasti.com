@@ -13,23 +13,29 @@ function SiteCursor() {
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
     if (!fine.matches) return;
 
-    document.documentElement.dataset.cursor = "custom";
+    const root = document.documentElement;
 
     const move = (event: PointerEvent) => {
       cursor.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0)`;
       const hit = document.elementFromPoint(event.clientX, event.clientY);
       cursor.classList.toggle("is-pointer", Boolean(hit?.closest(INTERACTIVE)));
-      cursor.classList.add("is-on");
+      if (!cursor.classList.contains("is-on")) {
+        cursor.classList.add("is-on");
+        root.dataset.cursor = "custom";
+      }
     };
 
-    const hide = () => cursor.classList.remove("is-on");
+    const hide = () => {
+      cursor.classList.remove("is-on");
+      delete root.dataset.cursor;
+    };
 
     window.addEventListener("pointermove", move);
-    document.documentElement.addEventListener("pointerleave", hide);
+    root.addEventListener("pointerleave", hide);
     return () => {
-      delete document.documentElement.dataset.cursor;
+      hide();
       window.removeEventListener("pointermove", move);
-      document.documentElement.removeEventListener("pointerleave", hide);
+      root.removeEventListener("pointerleave", hide);
     };
   }, [version]);
 

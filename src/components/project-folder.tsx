@@ -162,32 +162,27 @@ function ProjectFolder() {
   const hoverReady = useRef(false);
   const wasOpen = useRef(false);
   const pointer = useRef({ x: 0, y: 0, seen: false });
-  const pinnedRef = useRef(false);
-  const hoveredRef = useRef(false);
   const filesId = useId();
   const [pinned, setPinned] = useState(false);
   const [hovered, setHovered] = useState(false);
-  pinnedRef.current = pinned;
-  hoveredRef.current = hovered;
-  const [dismissed, setDismissed] = useState(false);
+  const [focusOpened, setFocusOpened] = useState(false);
   const [active, setActive] = useState<number | null>(null);
 
-  const open = fineHover ? pinned || (hovered && !dismissed) : pinned;
+  const open = pinned || (fineHover && (hovered || focusOpened));
   const entering = open && !wasOpen.current;
 
   useEffect(() => {
     const track = (event: PointerEvent) => {
       pointer.current = { x: event.clientX, y: event.clientY, seen: true };
       const stage = stageRef.current;
-      if (!stage || !hoverReady.current || pinnedRef.current || !hoveredRef.current) return;
+      if (!stage || !hoverReady.current || pinned || !hovered) return;
       if (pointerInFan(stage, event.clientX, event.clientY)) return;
       setHovered(false);
-      setDismissed(false);
       setActive(null);
     };
     window.addEventListener("pointermove", track);
     return () => window.removeEventListener("pointermove", track);
-  }, []);
+  }, [hovered, pinned]);
 
   useEffect(() => {
     wasOpen.current = open;
@@ -202,7 +197,6 @@ function ProjectFolder() {
       if (!stage || !point.seen) return;
       if (!pointerInFan(stage, point.x, point.y)) {
         setHovered(false);
-        setDismissed(false);
         setActive(null);
       }
     }, reduce ? 0 : 320);
@@ -216,7 +210,7 @@ function ProjectFolder() {
       if (!stageRef.current?.contains(pointerEvent.target as Node)) {
         setPinned(false);
         setHovered(false);
-        setDismissed(false);
+        setFocusOpened(false);
         setActive(null);
       }
     }
@@ -225,9 +219,11 @@ function ProjectFolder() {
       if (keyEvent.key !== "Escape") return;
       setPinned(false);
       setHovered(false);
-      setDismissed(true);
+      setFocusOpened(false);
       setActive(null);
-      buttonRef.current?.focus();
+      if (stageRef.current?.contains(document.activeElement)) {
+        buttonRef.current?.focus();
+      }
     }
 
     document.addEventListener("pointerdown", onPointerDown);
@@ -239,7 +235,6 @@ function ProjectFolder() {
   }, [open]);
 
   function onFolderClick() {
-    setDismissed(false);
     if (fineHover) {
       setPinned(true);
     } else {
@@ -269,10 +264,14 @@ function ProjectFolder() {
         if (!fineHover) return;
         setHovered(true);
       }}
-      onFocus={() => setHovered(true)}
+      onFocus={(focusEvent) => {
+        if (!focusEvent.currentTarget.contains(focusEvent.relatedTarget)) {
+          setFocusOpened(true);
+        }
+      }}
       onBlur={(blurEvent) => {
-        if (!blurEvent.currentTarget.contains(blurEvent.relatedTarget as Node | null)) {
-          setHovered(false);
+        if (!blurEvent.currentTarget.contains(blurEvent.relatedTarget)) {
+          setFocusOpened(false);
           setActive(null);
         }
       }}
