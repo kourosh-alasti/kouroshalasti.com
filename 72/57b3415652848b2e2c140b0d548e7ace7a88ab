@@ -1,0 +1,19 @@
+src/components/project-folder.tsx
+  s_5b021b3bffddef::t_26bc8da3d9ce5f 226,268
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "7257b3415652848b2e2c140b0d548e7ace7a88ab",
+  "prompts": {},
+  "sessions": {
+    "s_5b021b3bffddef": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a252c9-08dd-7ed3-b8ce-3433a304e82a",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Kourosh Alasti <coding@kouroshalasti.com>"
+    }
+  }
+}
