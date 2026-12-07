@@ -219,11 +219,11 @@ function ProjectFolder() {
       if (keyEvent.key !== "Escape") return;
       setPinned(false);
       setHovered(false);
-      setFocusOpened(false);
       setActive(null);
       if (stageRef.current?.contains(document.activeElement)) {
         buttonRef.current?.focus();
       }
+      setFocusOpened(false);
     }
 
     document.addEventListener("pointerdown", onPointerDown);
@@ -265,9 +265,7 @@ function ProjectFolder() {
         setHovered(true);
       }}
       onFocus={(focusEvent) => {
-        if (!focusEvent.currentTarget.contains(focusEvent.relatedTarget)) {
-          setFocusOpened(true);
-        }
+        setFocusOpened(focusEvent.target.matches(":focus-visible"));
       }}
       onBlur={(blurEvent) => {
         if (!blurEvent.currentTarget.contains(blurEvent.relatedTarget)) {
