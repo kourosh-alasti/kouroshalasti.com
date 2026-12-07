@@ -1,4 +1,5 @@
 import pbxflexLogo from "../assets/logos/pbxflex.png";
+import schottmdLogo from "../assets/logos/schottmd.svg";
 import northBlueLogo from "../assets/logos/north-blue.png";
 import iwvysLogo from "../assets/logos/iwvys.png";
 
@@ -53,6 +54,7 @@ export const EXPERIENCES: Experience[] = [
   {
     id: "schottmd",
     company: "SchottMD",
+    logo: schottmdLogo,
     position: "Software Engineer",
     dates: "July 2025 - February 2026",
     listedDates: "July 2025 - Feb 2026",

@@ -1,3 +1,4 @@
+import ThemeSwitch from "./theme-switch";
 import { useVersion, type PortfolioVersion } from "../version";
 
 function VersionSwitch() {
@@ -9,6 +10,7 @@ function VersionSwitch() {
 
   return (
     <div className="version-switch">
+      <ThemeSwitch />
       <div className="version-switch-track" role="group" aria-label="Portfolio version">
         <button
           type="button"

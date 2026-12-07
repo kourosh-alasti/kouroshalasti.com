@@ -144,8 +144,10 @@ function ProjectFile({
         onBlur={onDeactivate}
         onClick={() => event(`Project Click: ${project.name}`)}
       >
-        <img src={project.image} alt="" width={200} height={120} />
-        <span>{label}</span>
+        <div className="folder-file-face">
+          <img src={project.image} alt="" width={200} height={120} />
+          <span>{label}</span>
+        </div>
       </motion.a>
     </li>
   );
@@ -338,6 +340,24 @@ function ProjectFolder() {
             />
           ))}
         </ul>
+        <p className="folder-hint" aria-hidden="true">
+          <span>hover me</span>
+          <svg width="108" height="32" viewBox="0 0 108 32" fill="none">
+            <path
+              d="M100 4C74 2 42 10 16 24"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            />
+            <path
+              d="M28 14 14 26 30 28"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </p>
       </div>
 
       <h2 className="folder-caption" id="projects-heading">

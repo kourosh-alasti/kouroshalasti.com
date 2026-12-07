@@ -37,7 +37,7 @@ function SiteCursor() {
 
   return (
     <div className="site-cursor" ref={cursorRef} aria-hidden="true">
-      <svg className="cursor-arrow" width="28" height="36" viewBox="0 0 28 36">
+      <svg className="cursor-arrow" width="20" height="26" viewBox="0 0 28 36">
         <path
           d="M6 6 6 30 13 23 23 23Z"
           fill="#1a1a1a"
@@ -47,7 +47,7 @@ function SiteCursor() {
           strokeLinecap="round"
         />
       </svg>
-      <svg className="cursor-pointer" width="26" height="26" viewBox="0 0 24 24">
+      <svg className="cursor-pointer" width="18" height="18" viewBox="0 0 24 24">
         <path
           d="M9.2 2.2c1 0 1.8.8 1.8 1.8v7.2h.8V6.4c0-1 .8-1.8 1.8-1.8s1.8.8 1.8 1.8V11h.8V8c0-1 .8-1.8 1.8-1.8s1.8.8 1.8 1.8v7.2c0 3.8-2.8 6.6-6.4 6.6h-.8c-3 0-5.2-1.7-6-4l-1.5-3.8c-.4-1 .15-2 1.15-2.2.75-.2 1.45.15 1.75.8l1 1.7V4c0-1 .8-1.8 1.8-1.8z"
           fill="#1a1a1a"
