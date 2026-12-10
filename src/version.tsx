@@ -3,7 +3,10 @@ import { applyTheme, readTheme } from "./theme";
 
 export type PortfolioVersion = "v1" | "v2";
 
-const STORAGE_KEY = "portfolio-version";
+/** Visits always open here. The version switch lasts only for the current page session. */
+const CURRENT_VERSION: PortfolioVersion = "v2";
+
+const LEGACY_STORAGE_KEY = "portfolio-version";
 
 type VersionContextValue = {
   version: PortfolioVersion;
@@ -11,14 +14,6 @@ type VersionContextValue = {
 };
 
 const VersionContext = createContext<VersionContextValue | null>(null);
-
-function readVersion(): PortfolioVersion {
-  try {
-    return localStorage.getItem(STORAGE_KEY) === "v1" ? "v1" : "v2";
-  } catch {
-    return "v2";
-  }
-}
 
 function themeColor(version: PortfolioVersion) {
   if (version === "v1") return "#171717";
@@ -43,18 +38,20 @@ function applyVersion(version: PortfolioVersion) {
 export function VersionProvider({ children }: { children: ReactNode }) {
   const [version, setVersionState] = useState<PortfolioVersion>(() => {
     applyTheme(readTheme());
-    const initial = readVersion();
-    applyVersion(initial);
-    return initial;
+    applyVersion(CURRENT_VERSION);
+    return CURRENT_VERSION;
   });
 
   useEffect(() => {
-    applyVersion(version);
     try {
-      localStorage.setItem(STORAGE_KEY, version);
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
     } catch {
       /* storage can be blocked */
     }
+  }, []);
+
+  useEffect(() => {
+    applyVersion(version);
 
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const onChange = () => applyVersion(version);
